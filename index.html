@@ -1,1 +1,1035 @@
 
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency BF Support</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #4b1023;
+    color: #fff7f5;
+    font-family: Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+    min-height: 100vh;
+    min-height: 100svh;
+    background: radial-gradient(ellipse at top, #85394e, #4b1023 85%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 18px;
+    text-align: center;
+}
+
+.screen {
+    width: 100%;
+    max-width: 430px;
+    animation: enter 0.5s ease both;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+h2 {
+    font-size: 25px;
+    line-height: 1.35;
+    font-weight: 650;
+    margin: 18px 0 12px;
+}
+
+p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #f9e3e7;
+    margin: 12px 0 22px;
+}
+
+button {
+    font-family: Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    border: 0;
+    border-radius: 30px;
+    background: #fff2ee;
+    color: #631e34;
+    padding: 14px 25px;
+    margin: 10px 0;
+    cursor: pointer;
+    transition: transform 0.15s;
+    touch-action: manipulation;
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+.face {
+    width: 150px;
+    height: 150px;
+    display: block;
+    margin: auto;
+}
+
+.panel, .scale {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 18px;
+    padding: 14px 12px 10px;
+    margin: 13px 0;
+}
+
+.scale {
+    padding: 16px 20px;
+    margin: 20px auto;
+    max-width: 360px;
+}
+
+.reading {
+    font-size: 52px;
+    font-weight: 300;
+    margin-bottom: 20px;
+}
+
+input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.25);
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: #fff7f3;
+    border: 3px solid #e8a8bb;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff7f3;
+    border: 3px solid #e8a8bb;
+}
+
+.ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin: 15px 0 8px;
+}
+
+h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 2px 0 0;
+}
+
+.scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 190px;
+    overflow: visible;
+}
+
+.boy, .girl {
+    transition: transform 0.8s ease;
+}
+
+.special, .floatheart, .impact {
+    opacity: 0;
+}
+
+.active .special {
+    opacity: 1;
+    transition: opacity 0.15s 0.55s;
+}
+
+.hug.active .ordinary,
+.kiss.active .ordinary {
+    opacity: 0;
+    transition: opacity 0.15s 0.55s;
+}
+
+.hug.active .boy,
+.kiss.active .boy {
+    transform: translateX(65px);
+}
+
+.hug.active .girl,
+.kiss.active .girl {
+    transform: translateX(-65px);
+}
+
+.active .floatheart {
+    animation: floatingHeart 1.4s 0.5s both;
+}
+
+.relief.active .boy {
+    animation: boyMove 0.9s both;
+}
+
+.relief.active .computer {
+    animation: computerMove 0.9s both;
+    transform-origin: 105px 88px;
+}
+
+.relief.active .girl {
+    animation: girlMove 0.9s both;
+    transform-origin: 245px 150px;
+}
+
+.relief.active .impact {
+    animation: impactEffect 0.9s both;
+}
+
+.hearts {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 14px 0 8px;
+    font-size: 23px;
+    font-size: clamp(16px, 5vw, 25px);
+}
+
+.hearts span {
+    color: rgba(255,255,255,0.15);
+    transition: color 0.3s;
+}
+
+.hearts span.full {
+    color: white;
+}
+
+.meter {
+    height: 8px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px;
+}
+
+.fill {
+    height: 100%;
+    width: 0;
+    background: white;
+    transition: width 0.5s;
+    border-radius: 20px;
+}
+
+.letter {
+    padding: 20px 5px 35px;
+}
+
+.letter p {
+    font-family: Georgia, serif;
+    font-size: 21px;
+    line-height: 1.85;
+    color: #fffaf6;
+    margin: 25px 0;
+    animation: reveal 1s both;
+}
+
+.letter .big {
+    font-size: 70px;
+    margin: 8px 0 28px;
+    animation: reveal 0.8s both;
+}
+
+.letter p:nth-of-type(1) {
+    animation-delay: 0.3s;
+}
+
+.letter p:nth-of-type(2) {
+    animation-delay: 1s;
+}
+
+.letter p.love {
+    font-size: 32px;
+    font-style: italic;
+    animation-delay: 1.8s;
+    margin: 38px 0 25px;
+}
+
+.white-hearts {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    color: white;
+    font-size: 28px;
+    animation: reveal 1s 2.4s both;
+}
+
+.white-hearts span:nth-child(2) {
+    font-size: 42px;
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes floatingHeart {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    40% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(-13px);
+    }
+}
+
+@keyframes boyMove {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    45%, 60% {
+        transform: translateX(100px);
+    }
+}
+
+@keyframes computerMove {
+    0%, 100% {
+        transform: rotate(0);
+    }
+    20% {
+        transform: rotate(-60deg);
+    }
+    45%, 60% {
+        transform: translate(15px,-15px) rotate(-30deg);
+    }
+}
+
+@keyframes girlMove {
+    0%, 40%, 100% {
+        transform: translateX(0);
+    }
+    55%, 70% {
+        transform: translateX(12px) rotate(6deg);
+    }
+}
+
+@keyframes impactEffect {
+    0%, 40%, 80%, 100% {
+        opacity: 0;
+    }
+    50%, 65% {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 380px) {
+    #app {
+        padding: 18px 12px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    .letter p {
+        font-size: 19px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main id="app">
+
+<!-- ΣΕΛΙΔΑ 1 -->
+
+<section class="screen" id="page1">
+
+<svg class="face"
+     viewBox="0 0 150 150"
+     fill="none"
+     stroke="#fff7f3"
+     stroke-width="2.8"
+     stroke-linecap="round">
+
+    <circle cx="75" cy="76" r="44"/>
+
+    <g id="cheeks" stroke="#f4a5ba" stroke-width="6">
+        <path d="M43 87h7 M100 87h7"/>
+    </g>
+
+    <path id="brow1"/>
+    <path id="brow2"/>
+    <path id="eye1"/>
+    <path id="eye2"/>
+    <path id="mouth"/>
+
+    <g id="anger" stroke="#ffc3ce">
+        <path d="M108 20l5 8-2 8
+                 M118 19l-1 9 8 3
+                 M22 30l-7 11 11 1-7 12
+                 M132 45l7 8-10 5"/>
+    </g>
+
+    <g id="smile">
+        <path d="M25 25v12
+                 M19 31h12
+                 M123 18v12
+                 M117 24h12"/>
+    </g>
+
+</svg>
+
+<h2>Εντοπίστηκε εκνευρισμένο αγόρι.</h2>
+
+<p>Παρακαλώ αξιολόγησε τα επίπεδα των νεύρων σου.</p>
+
+<div class="scale">
+
+    <div class="reading">
+        <span id="rating">0</span>
+        <span style="font-size:26px;opacity:0.65">/10</span>
+    </div>
+
+    <input id="range"
+           type="range"
+           min="0"
+           max="10"
+           step="1"
+           value="0"
+           aria-label="Επίπεδα νεύρων">
+
+    <div class="ends">
+        <span>0/10</span>
+        <span>10/10</span>
+    </div>
+
+</div>
+
+<button id="submit">
+    Υποβολή αξιολόγησης
+</button>
+
+</section>
+
+
+<!-- ΣΕΛΙΔΑ 2 -->
+
+<section class="screen" id="page2" hidden>
+
+<h2>Η διάγνωση ολοκληρώθηκε.</h2>
+
+<p>Χρειάζεσαι τα παρακάτω:</p>
+
+
+<!-- ΕΚΤΟΝΩΣΗ -->
+
+<div class="panel">
+
+    <h3>Εκτόνωση</h3>
+
+    <svg id="relief"
+         class="scene relief"
+         viewBox="0 0 320 180"
+         fill="none"
+         stroke="#fff5f1"
+         stroke-width="2.1"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+    </svg>
+
+    <button id="reliefButton">
+        Εκτόνωση
+    </button>
+
+</div>
+
+
+<!-- ΑΓΚΑΛΙΕΣ -->
+
+<div class="panel">
+
+    <h3>Αγκαλιές</h3>
+
+    <svg id="hug"
+         class="scene hug"
+         viewBox="0 0 320 180"
+         fill="none"
+         stroke="#fff5f1"
+         stroke-width="2.1"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+    </svg>
+
+    <button id="hugButton">
+        Λήψη αγκαλιάς
+    </button>
+
+</div>
+
+
+<!-- ΦΙΛΙΑ -->
+
+<div class="panel">
+
+    <h3>Φιλιά</h3>
+
+    <svg id="kiss"
+         class="scene kiss"
+         viewBox="0 0 320 180"
+         fill="none"
+         stroke="#fff5f1"
+         stroke-width="2.1"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+    </svg>
+
+    <button id="kissButton">
+        Λήψη φιλιού
+    </button>
+
+</div>
+
+
+<!-- ΑΠΟΚΑΤΑΣΤΑΣΗ ΔΙΑΘΕΣΗΣ -->
+
+<div class="panel">
+
+    <h3>Αποκατάσταση διάθεσης</h3>
+
+    <div id="hearts" class="hearts"></div>
+
+    <div class="meter">
+        <div id="fill" class="fill"></div>
+    </div>
+
+    <div id="percent"
+         style="font-size:13px;margin:8px"
+         aria-live="polite">
+        0%
+    </div>
+
+</div>
+
+<button id="next"
+        style="margin-top:20px;min-width:170px;letter-spacing:1px">
+    ΕΠΟΜΕΝΟ
+</button>
+
+</section>
+
+
+<!-- ΣΕΛΙΔΑ 3 -->
+
+<section class="screen" id="page3" hidden>
+
+    <div class="letter">
+
+        <div class="big">♡</div>
+
+        <p>
+            Δεν μπορώ να σου υποσχεθώ ότι όλες οι μέρες σου θα είναι όμορφες.
+        </p>
+
+        <p>
+            Μπορώ όμως να προσπαθώ να κάνω τις άσχημες λίγο καλύτερες.
+        </p>
+
+        <p class="love">
+            Σ' αγαπάω.
+        </p>
+
+        <div class="white-hearts">
+            <span>♥</span>
+            <span>♥</span>
+            <span>♥</span>
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<script>
+
+function get(id) {
+    return document.getElementById(id);
+}
+
+var progress = 0;
+
+
+// ΑΛΛΑΓΗ ΕΚΦΡΑΣΗΣ ΠΡΟΣΩΠΟΥ
+
+function updateFace() {
+
+    var n = Number(get("range").value);
+
+    get("rating").textContent = n;
+
+    get("brow1").setAttribute(
+        "d",
+        "M47 " + (54-n*0.8) +
+        " Q57 " + (49+n*0.5) +
+        " 68 " + (54+n*1.1)
+    );
+
+    get("brow2").setAttribute(
+        "d",
+        "M82 " + (54+n*1.1) +
+        " Q93 " + (49+n*0.5) +
+        " 103 " + (54-n*0.8)
+    );
+
+    get("eye1").setAttribute(
+        "d",
+        "M51 70 Q59 " + (57+n*1.9) + " 67 70"
+    );
+
+    get("eye2").setAttribute(
+        "d",
+        "M83 70 Q91 " + (57+n*1.9) + " 99 70"
+    );
+
+    get("mouth").setAttribute(
+        "d",
+        "M" + (55+n*0.5) + " " + (91+n*0.3) +
+        " Q75 " + (114-n*4.6) +
+        " " + (95-n*0.5) + " " + (91+n*0.3)
+    );
+
+    get("anger").setAttribute(
+        "opacity",
+        Math.max(0,(n-5)/5)
+    );
+
+    get("smile").setAttribute(
+        "opacity",
+        Math.max(0,1-n/5)
+    );
+
+    get("cheeks").setAttribute(
+        "stroke",
+        n > 5 ? "#ff536c" : "#f4a5ba"
+    );
+
+    get("cheeks").setAttribute(
+        "opacity",
+        0.3+n*0.065
+    );
+}
+
+get("range").addEventListener("input", updateFace);
+
+updateFace();
+
+
+// ΜΕΤΑΒΑΣΗ ΣΕΛΙΔΩΝ
+
+function showPage(number) {
+
+    for (var i = 1; i <= 3; i++) {
+
+        get("page" + i).hidden = i !== number;
+
+    }
+
+    window.scrollTo(0,0);
+}
+
+get("submit").onclick = function() {
+    showPage(2);
+};
+
+get("next").onclick = function() {
+    showPage(3);
+};
+
+
+// ΔΗΜΙΟΥΡΓΙΑ ΧΑΡΑΚΤΗΡΩΝ
+
+function person(isGirl, mode) {
+
+    var x = isGirl ? 245 : 75;
+
+    var direction = isGirl ? -1 : 1;
+
+    var isKaterina = isGirl && mode === "relief";
+
+    var name = isGirl
+        ? (isKaterina ? "Κατερίνα" : "Niki")
+        : "Korn";
+
+    var hair = "";
+    var fringe = "";
+    var expression = "";
+    var arms = "";
+    var computer = "";
+
+
+    // ΜΑΛΛΙΑ ΚΑΤΕΡΙΝΑΣ
+
+    if (isKaterina) {
+
+        hair = `
+        <path d="M-22 8
+                 Q-35 -31 0 -31
+                 Q33 -31 24 22
+                 L10 22 H-18 Z"
+              fill="#362027"
+              stroke="#d3bdc4"/>
+        `;
+
+    }
+
+
+    // ΞΑΝΘΑ ΜΑΛΛΙΑ NIKI
+
+    if (isGirl && !isKaterina) {
+
+        hair = `
+        <path d="M-23 4
+                 Q-39 -31 0 -31
+                 Q34 -31 25 11
+                 Q19 28 30 39
+                 Q16 50 9 38
+                 H-11
+                 Q-22 49 -32 39
+                 Q-20 22 -23 4 Z"
+              fill="#e9c878"
+              stroke="#ffe0a2"/>
+        `;
+
+    }
+
+    if (isGirl) {
+
+        fringe = `
+        <path d="M-21 -5
+                 Q-10 -7 4 -22
+                 Q12 -9 21 -5"
+              stroke="${isKaterina ? "#d3bdc4" : "#ffe0a2"}"/>
+        `;
+
+    }
+
+
+    // ΕΚΦΡΑΣΕΙΣ
+
+    if (mode === "relief" && !isGirl) {
+
+        expression = `
+        <path d="M-12 -8l8 3
+                 M12 -8l-8 3
+                 M-10 3h0.1
+                 M10 3h0.1
+                 M-9 13Q0 5 9 13"/>
+        `;
+
+    } else {
+
+        expression = `
+        <path d="M-11 0h0.1
+                 M11 0h0.1
+                 M-8 10q8 8 16 0"/>
+        `;
+
+    }
+
+
+    // ΦΙΛΙ
+
+    if (mode === "kiss") {
+
+        expression += `
+        <g class="special">
+            <path d="M${direction*20} 9
+                     q${direction*6} 3 0 5"/>
+        </g>
+        `;
+
+    }
+
+
+    // ΧΕΡΙΑ
+
+    if (mode === "relief" && !isGirl) {
+
+        arms = `
+        <path d="M0 32l-23 23
+                 M0 32l30 -9"/>
+        `;
+
+    } else {
+
+        arms = `
+        <path class="ordinary"
+              d="M0 32l-23 23
+                 M0 32l23 23"/>
+        `;
+
+        if (mode !== "relief") {
+
+            arms += `
+            <path class="special"
+                  d="M0 32
+                     Q${direction*20} 51 ${direction*40} 30
+                     M0 38
+                     Q${direction*20} 57 ${direction*40} 47"/>
+            `;
+
+        }
+
+    }
+
+
+    // ΥΠΟΛΟΓΙΣΤΗΣ
+
+    if (mode === "relief" && !isGirl) {
+
+        computer = `
+
+        <g class="computer">
+
+            <rect x="99" y="66"
+                  width="48" height="34"
+                  rx="3"
+                  fill="#d3ccce"/>
+
+            <rect x="103" y="70"
+                  width="40" height="25"
+                  rx="1"
+                  fill="#343039"
+                  stroke="none"/>
+
+            <path d="M123 100v9
+                     M112 110h22"/>
+
+        </g>
+
+        `;
+
+    }
+
+
+    // ΟΛΟΚΛΗΡΩΜΕΝΟ ΑΝΘΡΩΠΑΚΙ
+
+    return `
+
+    <g class="${isGirl ? "girl" : "boy"}">
+
+        <text x="${x}"
+              y="15"
+              text-anchor="middle"
+              fill="#fff5f1"
+              stroke="none"
+              font-size="13">
+              ${name}
+        </text>
+
+        <g transform="translate(${x} 60)">
+
+            ${hair}
+
+            <circle r="21" fill="#68243a"/>
+
+            ${fringe}
+
+            ${expression}
+
+            <path d="M0 21v49
+                     M0 70l-15 35
+                     M0 70l15 35"/>
+
+            ${arms}
+
+        </g>
+
+        ${computer}
+
+    </g>
+
+    `;
+
+}
+
+
+// ΔΗΜΙΟΥΡΓΙΑ ΣΚΗΝΩΝ
+
+function drawScene(mode) {
+
+    var extra = "";
+
+    if (mode === "relief") {
+
+        extra = `
+
+        <g class="impact">
+
+            <path d="M221 42l-8 -10
+                     M235 36l-2 -12
+                     M210 54l-12 -4
+                     M282 47l5 -9
+                     M289 60l12 -2"/>
+
+        </g>
+
+        `;
+
+    } else {
+
+        extra = `
+
+        <g class="floatheart"
+           fill="white"
+           stroke="none">
+
+            <path d="M160 35
+                     C133 17 151 4 160 19
+                     C169 4 187 17 160 35 Z"/>
+
+            <path d="M184 20
+                     C173 12 181 6 184 12
+                     C187 6 195 12 184 20 Z"/>
+
+        </g>
+
+        `;
+
+    }
+
+    get(mode).innerHTML =
+        person(false,mode) +
+        person(true,mode) +
+        extra;
+}
+
+drawScene("relief");
+drawScene("hug");
+drawScene("kiss");
+
+
+// ΑΠΟΚΑΤΑΣΤΑΣΗ ΔΙΑΘΕΣΗΣ
+
+function updateProgress(amount) {
+
+    progress = Math.min(100,progress + amount);
+
+    var hearts = "";
+
+    for (var i = 0; i < 10; i++) {
+
+        var full = i < Math.floor(progress/10);
+
+        hearts += '<span class="' +
+            (full ? "full" : "") +
+            '">♥</span>';
+
+    }
+
+    get("hearts").innerHTML = hearts;
+
+    get("fill").style.width = progress + "%";
+
+    get("percent").textContent = progress + "%";
+
+}
+
+
+// ΕΠΑΝΑΛΗΨΗ ANIMATIONS
+
+function play(mode,amount) {
+
+    var scene = get(mode);
+
+    scene.classList.remove("active");
+
+    if (mode !== "relief") {
+
+        var characters = scene.querySelectorAll(".boy,.girl");
+
+        for (var i = 0; i < characters.length; i++) {
+
+            characters[i].style.transition = "none";
+
+        }
+
+        scene.getBoundingClientRect();
+
+        for (var j = 0; j < characters.length; j++) {
+
+            characters[j].style.transition = "";
+
+        }
+
+    }
+
+    scene.getBoundingClientRect();
+
+    scene.classList.add("active");
+
+    updateProgress(amount);
+
+}
+
+
+// ΚΟΥΜΠΙΑ
+
+get("reliefButton").onclick = function() {
+    play("relief",10);
+};
+
+get("hugButton").onclick = function() {
+    play("hug",20);
+};
+
+get("kissButton").onclick = function() {
+    play("kiss",20);
+};
+
+updateProgress(0);
+
+</script>
+
+</body>
+</html>
+
